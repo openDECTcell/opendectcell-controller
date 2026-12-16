@@ -122,10 +122,13 @@ type Config struct {
 	NamesRO    bool // no handset renames (list-access.md §1.1)
 	// PollSignal asks the chip once a second for the field strength of a link
 	// while a handset is connected (Stack.Signal).
-	PollSignal   bool
-	NoCipher     bool // a lab option: never in production
-	NoLocAuth    bool
-	BindFirst    bool
+	PollSignal bool
+	NoCipher   bool // a lab option: never in production
+	NoLocAuth  bool
+	BindFirst  bool
+	// BridgeOnly refuses a dialled call while no bridge is attached; without
+	// it the stack connects such a call itself, to silence.
+	BridgeOnly   bool
 	AlertMs      uint
 	DialWaitMs   uint // 0: 3000
 	TimeEveryMin uint

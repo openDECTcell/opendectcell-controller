@@ -834,9 +834,9 @@ func (r *cellRun) restart() {
 	st := r.core.New(g, stack.Config{NamesRO: true, PollSignal: true, UAKTable: table, CheckDelayMs: delay, Stub: r.up.StubVersion, ParkPLI: r.parkPLI,
 		DeferUnknown: true, LocateValidity: r.core.roaming().Units(),
 		// what the daemon's init script gives a box (opendectcell.init): the audio bind's
-		// slot mask and bind byte, calls on side links, and a date and time update
-		// every 24 hours
-		AudioMask: 0x0002, AudioCodec: 3, TwoCalls: true, TimeEveryMin: 24 * 60})
+		// slot mask and bind byte, calls on side links, a date and time update
+		// every 24 hours, and no call that the SIP side cannot carry
+		AudioMask: 0x0002, AudioCodec: 3, TwoCalls: true, TimeEveryMin: 24 * 60, BridgeOnly: true})
 	if st == nil {
 		// a stack in a worker process cannot be made now (no worker is up): again after the retry delay
 		for i := range hs {

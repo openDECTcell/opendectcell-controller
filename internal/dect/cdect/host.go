@@ -150,6 +150,7 @@ func NewHost(env Env, cfg Config) *Host {
 	b.cfg.verbose = cbool(os.Getenv(VerboseEnv) == "1")
 	b.cfg.locauth = cbool(!cfg.NoLocAuth)
 	b.cfg.bind_first = cbool(cfg.BindFirst)
+	b.cfg.bridge_only = cbool(cfg.BridgeOnly)
 	b.cfg.alert_ms = C.unsigned(cfg.AlertMs)
 	if cfg.DialWaitMs != 0 {
 		b.cfg.dial_wait_ms = C.unsigned(cfg.DialWaitMs)

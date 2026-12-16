@@ -51,7 +51,7 @@ Legend: ✅ seen working · 🟡 built and tested by the test suite, or seen onl
 | VoIP line page: registration history (up, down, why, how long), share of time registered, last calls | 🟡 | Tests; not yet seen with a real provider failing |
 | Export and import of handsets (with keys, encrypted), VoIP lines (with passwords) and contacts; VoIP lines from a CSV | 🟡 | Tests against the database; a handset moved with its key has not been tried on air |
 | Calls page: your history with filters, a page per call (codecs, encryption, quality per leg), CSV export, missed calls marked as read | 🟡 | Tests and headless Chrome; the numbers are the user's own and shown in full |
-| Device profiles for handsets that are not plain GAP or CAT-iq (Motorola O201: narrowband basic service, in-band indication on outgoing calls) | 🟡 | In the library from API 159 and mirrored here (`internal/dect/profiles/data`, `TestSameAsLibrary`). Seen on a standalone 7412 with a random identity (calls both ways, audio); **not yet through the controller**: the Pi runs the build from before the profile |
+| Device profiles for handsets that are not plain GAP or CAT-iq (Motorola O201: narrowband basic service, in-band indication on outgoing calls; Gigaset SL450 ax: full call information) | 🟡 | In the library from API 159 and mirrored here (`internal/dect/profiles/data`, `TestSameAsLibrary`). Seen on a standalone 7412 with a random identity (calls both ways, audio); **not yet through the controller**: the Pi runs the build from before the profile |
 | Transfer, conference, early media | ❌ | |
 
 ## Operation

@@ -59,6 +59,7 @@ type traceEnv struct {
 	changes []string // what the handsets changed in their Contact Lists
 	now     uint64
 	wall    int64
+	unsync  bool // "clock unsync": the host has no valid time
 	rnd     int
 	bridge  bool
 	pps     map[uint8]*PP
@@ -116,7 +117,7 @@ func (e *traceEnv) CapLearned(int, Capability)         {}
 func (e *traceEnv) Media(_, _ uint8, _, _ bool)        {}
 
 func (e *traceEnv) Clock() (time.Time, bool) {
-	return time.Unix(e.wall, 0).UTC(), true
+	return time.Unix(e.wall, 0).UTC(), !e.unsync
 }
 
 func (e *traceEnv) chip(prim uint16, param []byte) {
@@ -235,6 +236,8 @@ func applyArgs(cfg *Config, args []string) error {
 					cfg.NoLocAuth = true
 				case "bindfirst":
 					cfg.BindFirst = true
+				case "bridgeonly":
+					cfg.BridgeOnly = true
 				case "alertms":
 					cfg.AlertMs = uint(n)
 				case "dialwait":
@@ -344,6 +347,7 @@ func replay(t *testing.T, path string, regPINs []string) *traceEnv {
 		r    Record
 	}
 	var recs []rec
+	unsync := false
 	for _, l := range setup {
 		verb, arg, _ := strings.Cut(l, " ")
 		switch verb {
@@ -357,6 +361,11 @@ func replay(t *testing.T, path string, regPINs []string) *traceEnv {
 			recs = append(recs, rec{r: subRecord(uint(slot), b)})
 		case "store":
 			recs = append(recs, rec{free: true})
+		case "clock":
+			if arg != "unsync" {
+				t.Fatalf("before start: %q", l)
+			}
+			unsync = true
 		case "args":
 			if err := applyArgs(&cfg, strings.Fields(arg)); err != nil {
 				t.Fatalf("%s: %v", l, err)
@@ -366,7 +375,7 @@ func replay(t *testing.T, path string, regPINs []string) *traceEnv {
 		}
 	}
 
-	e := &traceEnv{t: t, now: 1000, wall: 1793350800, pps: map[uint8]*PP{}}
+	e := &traceEnv{t: t, now: 1000, wall: 1793350800, unsync: unsync, pps: map[uint8]*PP{}}
 	defer func() {
 		for _, p := range e.pps {
 			p.Close()
