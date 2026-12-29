@@ -3,23 +3,23 @@ module github.com/openDECTcell/opendectcell-controller
 go 1.27
 
 require (
-	github.com/coreos/go-oidc/v3 v3.21.0
-	github.com/emiago/sipgo v1.7.4
+	github.com/coreos/go-oidc/v3 v3.22.0
+	github.com/emiago/sipgo v1.7.5
 	github.com/getkin/kin-openapi v0.154.0
 	github.com/go-jose/go-jose/v4 v4.1.9
 	github.com/google/uuid v1.6.0
 	github.com/gotranspile/g722 v0.0.0-20240123003956-384a1bb16a19
-	github.com/icholy/digest v1.2.0
+	github.com/icholy/digest v1.2.1
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/miekg/dns v1.1.74
-	github.com/pion/rtcp v1.2.20
+	github.com/pion/rtcp v1.2.21
 	github.com/pion/rtp v1.10.6
 	github.com/pion/sdp/v3 v3.0.20
 	github.com/pion/srtp/v3 v3.1.3
 	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/crypto v0.59.0
 	golang.org/x/oauth2 v0.38.0
-	golang.org/x/sys v0.50.0
+	golang.org/x/sys v0.51.0
 	rsc.io/qr v0.2.0
 )
 
