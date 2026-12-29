@@ -172,6 +172,45 @@ func TestSetNameAndProfile(t *testing.T) {
 	}
 }
 
+// A capability the profile sets holds as soon as the record has the profile, not
+// only once the handset has proved itself on a link: the first call to a handset
+// that has just roamed to a cell needs it (issue #25).
+func TestProfileSetsTheCapabilityAtOnce(t *testing.T) {
+	e := fetchEnv(t)
+	e.host.AddRecord(1, subRecord(7, []byte{0x80, 0xa8, 0x03, 0x55, 0x66, 0x77, 0x88}))
+	part3 := func() string {
+		t.Helper()
+		e.events = nil
+		e.host.Hello()
+		for _, l := range e.events {
+			if strings.Contains(l, "hs ") && strings.Contains(l, "state=registered") {
+				_, v, _ := strings.Cut(l, "part3=")
+				v, _, _ = strings.Cut(v, " ")
+				return v
+			}
+		}
+		t.Fatalf("the record is not listed: %v", e.events)
+		return ""
+	}
+	if v := part3(); v != "" {
+		t.Errorf("a capability before any profile or report: part3=%s", v)
+	}
+	mfr, dev, _ := profiles.Default.Texts("gigaset-sl450ax") // cap.ngdect = part3, not trusted
+	if !e.host.SetProfile(1, mfr, dev) {
+		t.Fatal("the SL450 ax's profile was refused")
+	}
+	if v := part3(); v != "1" {
+		t.Errorf("the profile sets Part 3, the record says part3=%q", v)
+	}
+	mfr, dev, _ = profiles.Default.Texts("gigaset-a540") // sets no capability
+	if !e.host.SetProfile(1, mfr, dev) {
+		t.Fatal("the A540's profile was refused")
+	}
+	if v := part3(); v != "" {
+		t.Errorf("the capability outlived the profile that set it: part3=%s", v)
+	}
+}
+
 // Freeing a handset's chip slot must not leave the chip with an empty table:
 // it goes silent then (07.56, and on the 7412 the maintainer's A540 got no
 // answer). The placeholder key is written again, as at radio-up.

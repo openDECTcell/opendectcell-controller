@@ -1095,10 +1095,13 @@ int cdect_host_set_profile(struct cdect_host *c, unsigned i, const char *mfr, si
 			   const char *dev, size_t dev_len)
 {
 	struct dect_profile *m = NULL, *d = NULL;
-	int rc = -1;
+	struct dect_hs_profile *hp;
+	int rc = -1, was_set;
 
 	if (i >= c->b.n_hs)
 		return -1;
+	hp = &c->b.prof[i];
+	was_set = !hp->trust_terminal_capability && hp->cap_ngdect;
 	if (mfr_len) {
 		m = malloc(sizeof(*m));
 		if (!m || dect_profile_parse(mfr, mfr_len, m, profile_report, c))
@@ -1109,7 +1112,20 @@ int cdect_host_set_profile(struct cdect_host *c, unsigned i, const char *mfr, si
 		if (!d || dect_profile_parse(dev, dev_len, d, profile_report, c))
 			goto out;
 	}
-	dect_profile_resolve(m, d, NULL, &c->b.prof[i]);
+	dect_profile_resolve(m, d, NULL, hp);
+	/*
+	 * A capability the profile sets holds from here on. The library applies
+	 * it only once the handset has proved itself on a link, so the first call
+	 * to a handset that had just roamed here, or after a restart, went out
+	 * without its call information (issue #25; dect-stubd's profile_resolve()).
+	 */
+	if (!hp->trust_terminal_capability && hp->cap_ngdect) {
+		c->b.cap[i].known = 1;
+		c->b.cap[i].part3 = hp->cap_ngdect == 3;
+		c->b.cap[i].ng = hp->cap_ngdect >= 2;
+	} else if (was_set) {
+		memset(&c->b.cap[i], 0, sizeof(c->b.cap[i]));
+	}
 	rc = 0;
 out:
 	free(m);
